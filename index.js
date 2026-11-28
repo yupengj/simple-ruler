@@ -1,4 +1,5 @@
 const CALIBRATION_STORAGE_KEY = 'simple-ruler:calibrations:v1';
+const DEFAULT_PIXELS_PER_MM = 5;
 
 Page({
   data: {
@@ -9,8 +10,8 @@ Page({
     calibrationGuidePxText: '60.00',
     candidatePixelsPerMm: null,
     candidatePixelsPerMmText: '',
-    pixelsPerMm: 0,
-    pixelsPerMmText: '—',
+    pixelsPerMm: DEFAULT_PIXELS_PER_MM,
+    pixelsPerMmText: DEFAULT_PIXELS_PER_MM.toFixed(3),
     isCalibrated: false,
     isCalibrating: false,
     hasAdjustedGuide: false,
@@ -125,11 +126,11 @@ Page({
     const isValid = Boolean(profile && Number.isFinite(profile.pixelsPerMm) && profile.pixelsPerMm >= 1 && profile.pixelsPerMm <= 30 &&
       Number.isFinite(referenceLength) && referenceLength >= 10 && referenceLength <= 1000 && Number.isFinite(guidePixels) && guidePixels > 0 &&
       Math.abs(guidePixels - profile.pixelsPerMm * referenceLength) <= 0.02);
-    const pixelsPerMm = isValid ? profile.pixelsPerMm : 0;
+    const pixelsPerMm = isValid ? profile.pixelsPerMm : DEFAULT_PIXELS_PER_MM;
 
     this.setData({
       pixelsPerMm: pixelsPerMm,
-      pixelsPerMmText: isValid ? pixelsPerMm.toFixed(3) : '—',
+      pixelsPerMmText: pixelsPerMm.toFixed(3),
       isCalibrated: isValid,
       isCalibrating: false,
       hasAdjustedGuide: false,
@@ -178,7 +179,6 @@ Page({
     const width = this.canvasSize.width;
     const height = this.canvasSize.height;
     const isPreview = this.data.isCalibrating && this.data.candidatePixelsPerMm;
-    const canDrawRuler = this.data.isCalibrated || Boolean(isPreview);
     const pixelsPerMm = isPreview || this.data.pixelsPerMm;
 
     context.clearRect(0, 0, width, height);
@@ -186,13 +186,6 @@ Page({
     context.fillRect(0, 0, width, height);
     context.fillStyle = '#3b2f1e';
     context.textBaseline = 'middle';
-
-    if (!canDrawRuler) {
-      context.font = '14px sans-serif';
-      context.textAlign = 'center';
-      context.fillText(this.data.isCalibrating ? '移动参考线后预览刻度' : '请先校准后测量', width / 2, height / 2);
-      return;
-    }
 
     const edge = 16;
     const majorTick = Math.min(16, pixelsPerMm * 2);

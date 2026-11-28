@@ -5,8 +5,8 @@
       class="status-button {{isCalibrated ? 'status-button--calibrated' : ''}}"
       bindtap="openCalibration"
       aria-label="{{isCalibrated ? '重新校准尺子' : '校准尺子'}}"
-    >{{isCalibrated ? '已校准 · 重新校准' : '未校准 · 点击校准'}}</button>
-    <view class="scale-note">{{isCalibrated ? '1 mm = ' + pixelsPerMmText + ' px' : '等待校准'}}</view>
+    >{{isCalibrated ? '已校准 · 重新校准' : '默认刻度 · 点击校准'}}</button>
+    <view class="scale-note" wx:if="{{isCalibrated}}">1 mm = {{pixelsPerMmText}} px</view>
   </view>
 
   <canvas type="2d" id="ruler" class="canvas" />
