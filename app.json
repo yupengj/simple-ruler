@@ -1,7 +1,10 @@
 {
   "pages":["index"],
-  "window":{    
-    "navigationBarBackgroundColor": "#848484",
-    "navigationBarTitleText": "尺子"
+  "window":{
+    "navigationBarBackgroundColor": "#e6b84a",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "尺子",
+    "backgroundColor": "#fff8e6",
+    "backgroundTextStyle": "dark"
   }
 }

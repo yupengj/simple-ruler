@@ -1,2 +1,103 @@
-<canvas type="2d" id="ruler" class="canvas" />
-<ad unit-id="adunit-0947dd69b1cea73c"></ad>
+<view class="ruler-page {{isCalibrating ? 'ruler-page--calibrating' : ''}}">
+  <view class="toolbar" wx:if="{{!isCalibrating}}">
+    <view class="toolbar-spacer"></view>
+    <button
+      class="status-button {{isCalibrated ? 'status-button--calibrated' : ''}}"
+      bindtap="openCalibration"
+      aria-label="{{isCalibrated ? '重新校准尺子' : '校准尺子'}}"
+    >{{isCalibrated ? '已校准 · 重新校准' : '未校准 · 点击校准'}}</button>
+    <view class="scale-note">{{isCalibrated ? '1 mm = ' + pixelsPerMmText + ' px' : '等待校准'}}</view>
+  </view>
+
+  <canvas type="2d" id="ruler" class="canvas" />
+
+  <view class="calibration-panel" hidden="{{!isCalibrating}}">
+    <view class="panel-handle"></view>
+    <view class="panel-heading">
+      <text class="panel-title">校准尺子</text>
+      <text class="panel-step">一次即可</text>
+    </view>
+
+    <text class="instructions">选择物体的真实长度，让物体两端与参考线两端重合，再保存。</text>
+
+    <view class="field-row">
+      <text class="field-label">参考长度</text>
+      <picker
+        class="field-control"
+        value="{{referenceIndex}}"
+        range="{{referenceOptions}}"
+        bindchange="onReferenceChange"
+      >
+        <view class="picker-value">{{referenceOptions[referenceIndex]}}<text class="chevron">⌄</text></view>
+      </picker>
+    </view>
+
+    <view class="field-row" wx:if="{{referenceIndex === 2}}">
+      <text class="field-label">实际长度</text>
+      <input
+        class="field-control custom-input"
+        type="digit"
+        value="{{customLength}}"
+        bindinput="onCustomLengthInput"
+        placeholder="请输入毫米数"
+        placeholder-class="input-placeholder"
+      />
+      <text class="input-unit">mm</text>
+    </view>
+
+    <view class="guide-area">
+      <view class="calibration-guide" style="width: {{calibrationGuidePx}}px">
+        <view class="guide-bar"></view>
+        <view class="guide-mark guide-mark--start"></view>
+        <view class="guide-mark guide-mark--end"></view>
+        <text class="guide-value">{{calibrationGuidePxText}} px</text>
+      </view>
+    </view>
+
+    <slider
+      class="guide-slider"
+      min="{{calibrationMinPx}}"
+      max="{{calibrationMaxPx}}"
+      step="0.01"
+      value="{{calibrationGuidePx}}"
+      activeColor="#c9932e"
+      backgroundColor="#e5d7b8"
+      block-size="20"
+      bindchange="onGuideChange"
+      aria-label="调整校准参考线长度"
+    />
+
+    <view class="guide-caption">
+      <view class="fine-tune-controls">
+        <button
+          class="nudge-button"
+          data-step="-0.1"
+          bindtap="nudgeGuide"
+          disabled="{{calibrationGuidePx <= calibrationMinPx}}"
+          aria-label="参考线减少 0.1 像素"
+        >−</button>
+        <text class="fine-tune-label">微调 0.1 px</text>
+        <button
+          class="nudge-button"
+          data-step="0.1"
+          bindtap="nudgeGuide"
+          disabled="{{calibrationGuidePx >= calibrationMaxPx}}"
+          aria-label="参考线增加 0.1 像素"
+        >+</button>
+      </view>
+      <text wx:if="{{candidatePixelsPerMm}}">1 mm = {{candidatePixelsPerMmText}} px</text>
+    </view>
+
+    <text class="calibration-error" wx:if="{{calibrationError}}">{{calibrationError}}</text>
+
+    <view class="panel-actions">
+      <button class="action-button action-button--secondary" bindtap="cancelCalibration">取消</button>
+      <button class="action-button action-button--primary" bindtap="applyCalibration">保存校准</button>
+    </view>
+
+    <text class="calibration-tip">校准只对当前显示设置有效。更改屏幕分辨率或显示缩放后，请重新校准。</text>
+    <button class="report-button" bindtap="copyCalibrationReport">复制已保存校准记录</button>
+  </view>
+
+  <ad class="bottom-ad" wx:if="{{!isCalibrating}}" unit-id="adunit-0947dd69b1cea73c"></ad>
+</view>

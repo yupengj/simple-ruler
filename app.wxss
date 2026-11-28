@@ -1,8 +1,19 @@
-.canvas{
-	width:750rpx;
-	height:100vh;
-}
-.button1{
-  width:30mm;
+page {
+  min-height: 100vh;
+  overflow-y: auto;
+  background: #fff8e6;
+  color: #3b2f1e;
+  font-family: "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
 
+view,
+text,
+button,
+input,
+picker {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: none;
+}
